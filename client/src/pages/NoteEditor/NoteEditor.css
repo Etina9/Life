@@ -1,0 +1,76 @@
+.note-editor-layout {
+  height: 100vh;
+  background-color: #f5f5f5;
+  overflow: hidden;
+}
+
+.note-editor-content {
+  padding: 16px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
+.editor-metadata {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
+.title-input {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.title-input input {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.metadata-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.editor-container {
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-container .w-md-editor {
+  box-shadow: none;
+  flex: 1;
+  height: 100% !important;
+}
+
+.editor-container .w-md-editor-content {
+  height: 100%;
+}
+
+.editor-container .w-md-editor-toolbar {
+  border-bottom: 1px solid #e8e8e8;
+  flex-shrink: 0;
+}

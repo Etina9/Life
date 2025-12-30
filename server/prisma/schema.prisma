@@ -1,0 +1,189 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["fullTextIndex", "fullTextSearch"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  name         String?
+  avatarUrl    String?    @map("avatar_url")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  todos              Todo[]
+  events             Event[]
+  timeLogs           TimeLog[]
+  categories         Category[]
+  notes              Note[]
+  recurringTemplates RecurringTemplate[]
+  plannedSchedules   PlannedSchedule[]
+
+  @@map("users")
+}
+
+model Todo {
+  id               Int       @id @default(autoincrement())
+  userId           Int       @map("user_id")
+  title            String
+  description      String?
+  priority         String    @default("MEDIUM")
+  status           String    @default("PENDING")
+  dueDate          DateTime? @map("due_date")
+  tags             String?
+  recurrenceType   String?   @map("recurrence_type") // DAILY, WEEKLY, MONTHLY, YEARLY
+  recurrenceEnd    DateTime? @map("recurrence_end")
+  parentTodoId     Int?      @map("parent_todo_id")
+  estimatedDuration Int?     @map("estimated_duration") // in minutes
+  isScheduled      Boolean   @default(false) @map("is_scheduled")
+  scheduledFor     DateTime? @map("scheduled_for")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  completedAt      DateTime? @map("completed_at")
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timeLogs         TimeLog[]
+  plannedSchedules PlannedSchedule[]
+
+  @@index([userId, status])
+  @@index([dueDate])
+  @@index([recurrenceType])
+  @@index([isScheduled, scheduledFor])
+  @@map("todos")
+}
+
+model Event {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @map("user_id")
+  title        String   
+  description  String?  
+  startTime    DateTime  @map("start_time")
+  endTime      DateTime  @map("end_time")
+  location     String?  
+  reminderTime DateTime? @map("reminder_time")
+  color        String?  
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startTime])
+  @@map("events")
+}
+
+model TimeLog {
+  id                Int       @id @default(autoincrement())
+  userId            Int       @map("user_id")
+  todoId            Int?      @map("todo_id")
+  plannedScheduleId Int?      @map("planned_schedule_id")
+  title             String
+  startTime         DateTime  @map("start_time")
+  endTime           DateTime? @map("end_time")
+  duration          Int?
+  note              String?
+  tags              String?
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  todo            Todo?            @relation(fields: [todoId], references: [id], onDelete: SetNull)
+  plannedSchedule PlannedSchedule? @relation(fields: [plannedScheduleId], references: [id], onDelete: SetNull)
+
+  @@index([userId, startTime])
+  @@index([plannedScheduleId])
+  @@map("time_logs")
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  name      String
+  color     String?
+  icon      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("categories")
+}
+
+model Note {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  title     String
+  content   String   @db.Text
+  tags      String?
+  category  String?
+  isFavorite Boolean @default(false) @map("is_favorite")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, title])
+  @@fulltext([title, content])
+  @@map("notes")
+}
+
+model RecurringTemplate {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @map("user_id")
+  title          String
+  description    String?
+  duration       Int      // in minutes
+  tags           String?
+  color          String?
+  icon           String?
+  recurrenceRule String   @db.Text @map("recurrence_rule") // JSON string
+  isActive       Boolean  @default(true) @map("is_active")
+  startDate      DateTime @default(now()) @map("start_date")
+  endDate        DateTime? @map("end_date")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plannedSchedules PlannedSchedule[]
+
+  @@index([userId, isActive])
+  @@map("recurring_templates")
+}
+
+model PlannedSchedule {
+  id                  Int       @id @default(autoincrement())
+  userId              Int       @map("user_id")
+  recurringTemplateId Int?      @map("recurring_template_id")
+  todoId              Int?      @map("todo_id")
+  title               String
+  description         String?
+  startTime           DateTime  @map("start_time")
+  endTime             DateTime  @map("end_time")
+  duration            Int       // in minutes
+  tags                String?
+  color               String?
+  source              String    // RECURRING, TODO, MANUAL
+  isCompleted         Boolean   @default(false) @map("is_completed")
+  completedAt         DateTime? @map("completed_at")
+  variance            Int?      // difference in minutes (actual - planned)
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recurringTemplate RecurringTemplate? @relation(fields: [recurringTemplateId], references: [id], onDelete: SetNull)
+  todo              Todo?              @relation(fields: [todoId], references: [id], onDelete: SetNull)
+  timeLogs          TimeLog[]
+
+  @@index([userId, startTime])
+  @@index([source])
+  @@index([isCompleted])
+  @@map("planned_schedules")
+}

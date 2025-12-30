@@ -1,0 +1,23 @@
+.recurring-tasks-layout {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.recurring-tasks-header {
+  background: white;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.recurring-tasks-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.recurring-tasks-content {
+  padding: 24px;
+}
